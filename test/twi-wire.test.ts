@@ -149,6 +149,28 @@ for (const timing of ["fast", "cycle-exact"] as const) {
       expect(status(avr)).toBe(0xc0);
     });
 
+    test("a slave transmitter leaves the transfer after the master's NACK and releases SDA", () => {
+      const avr = make();
+      avr.cpu.writeData(A.TWAR, 0x42); avr.cpu.writeData(A.TWCR, enable | bit(A.TWEA));
+      avr.pin(18).setInput(false);
+      for (let i = 7; i >= 0; i--) {
+        avr.pin(19).setInput(false); avr.pin(18).setInput((0x43 & bit(i)) !== 0);
+        avr.pin(19).setInput(true); avr.pin(19).setInput(false);
+      }
+      avr.pin(18).setInput(true); avr.pin(19).setInput(true); avr.pin(19).setInput(false);
+      avr.cpu.writeData(A.TWDR, 0xa6); avr.cpu.writeData(A.TWCR, next | bit(A.TWEA));
+      for (let i = 0; i < 9; i++) { avr.pin(19).setInput(true); avr.pin(19).setInput(false); }
+      expect(status(avr)).toBe(0xc0);
+      // Not addressed any more (datasheet 0xC0): a zero byte left in TWDR is never driven.
+      avr.cpu.writeData(A.TWDR, 0x00); avr.cpu.writeData(A.TWCR, next | bit(A.TWEA));
+      for (let i = 0; i < 9; i++) {
+        avr.pin(19).setInput(true);
+        expect(avr.pin(18).read()).toBe(true);
+        avr.pin(19).setInput(false);
+      }
+      expect(ready(avr)).toBe(false);
+    });
+
     test("reset disables pin ownership and discards a partially transmitted master byte", () => {
       const avr = make();
       avr.cpu.writeData(A.TWCR, next | bit(A.TWSTA)); avr.runCycles(16);

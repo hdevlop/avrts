@@ -3,7 +3,9 @@
 All notable user-facing changes are recorded here. This project follows
 Semantic Versioning once a version is published.
 
-## Unreleased
+## 0.1.10 - 2026-12-05
+
+A one-read port byte, and a slave transmitter that lets go of SDA.
 
 ### Added
 
@@ -11,6 +13,13 @@ Semantic Versioning once a version is published.
   as PINx reads them but without the DIDRn masks. A host that answers PINx reads itself
   can read the port once instead of calling `pin(n).read()` per pin, each of which
   recomputes the whole port.
+
+### Fixed
+
+- The wire-level TWI slave transmitter leaves the addressed transfer after the
+  controller's NACK (status 0xC0) or after its last byte (0xC8), as the datasheet
+  specifies. It no longer drives SDA from TWDR on the clocks that follow, so the bus
+  returns to idle between exchanges.
 
 ## 0.1.9 - 2026-11-20
 

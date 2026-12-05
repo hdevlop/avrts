@@ -216,7 +216,11 @@ export class TwiWire {
           this.cpu.data[TWDR] = s.slaveValue & 255;
           const ack = (this.cpu.data[TWCR]! & (1 << TWEA)) !== 0;
           code = s.generalCall ? (ack ? 0x90 : 0x98) : (ack ? 0x80 : 0x88);
-        } else code = s.slaveAck ? ((this.cpu.data[TWCR]! & (1 << TWEA)) !== 0 ? 0xb8 : 0xc8) : 0xc0;
+        } else {
+          code = s.slaveAck ? ((this.cpu.data[TWCR]! & (1 << TWEA)) !== 0 ? 0xb8 : 0xc8) : 0xc0;
+          // A controller NACK (0xC0) or the last data byte (0xC8) ends the addressed transfer.
+          if (code !== 0xb8) { s.matched = false; s.slave = null; }
+        }
         this.drive(5, false); this.drive(4, true); this.complete(code);
       } else if (s.slave === "transmit") {
         this.drive(4, ((s.slaveValue >> (7 - s.slaveIndex)) & 1) !== 0);
