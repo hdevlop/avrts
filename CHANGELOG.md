@@ -3,6 +3,15 @@
 All notable user-facing changes are recorded here. This project follows
 Semantic Versioning once a version is published.
 
+## Unreleased
+
+### Added
+
+- `avr.gpio.port(name).readPins()`: the port's effective pin levels packed into a byte,
+  as PINx reads them but without the DIDRn masks. A host that answers PINx reads itself
+  can read the port once instead of calling `pin(n).read()` per pin, each of which
+  recomputes the whole port.
+
 ## 0.1.9 - 2026-11-20
 
 A pin input a host learns late.

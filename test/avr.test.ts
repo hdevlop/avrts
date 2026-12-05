@@ -194,6 +194,22 @@ test("writing a 1 to PINx toggles the PORTx output latch", () => {
   expect(avr.cpu.readData(PINB)).toBe(0x20);
 });
 
+test("gpio.port readPins packs the effective pin levels, unlike read's PORTx latch", () => {
+  const avr = AVR();
+  const port = avr.gpio.port("B");
+
+  // PB5 drives high, PB1 has its pull-up but its input is low, PB0 is an input held high.
+  avr.cpu.writeData(DDRB, 0x20);
+  avr.cpu.writeData(PORTB, 0x22);
+  avr.pin(8).setInput(true);
+
+  expect(port.read()).toBe(0x22);
+  expect(port.readPins()).toBe(0x21);
+  let fromPins = 0;
+  for (let bit = 0; bit < 8; bit++) if (avr.pin(8 + bit).read()) fromPins |= 1 << bit;
+  expect(port.readPins()).toBe(fromPins);
+});
+
 test("frame advances simulated time using speed", () => {
   const avr = AVR({ clockHz: 1_000 });
   avr.cpu.flash.fill(0);

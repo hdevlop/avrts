@@ -258,7 +258,14 @@ export interface PinsHandle {
 }
 
 export interface PortHandle {
+  /** The PORTx output latch. */
   read(): number;
+  /**
+   * The port's effective pin levels packed into a byte: driven outputs, external inputs
+   * and peripheral overrides, as PINx reads them but without the DIDRn masks. A host
+   * answering PINx reads itself can call this once instead of `pin(n).read()` per pin.
+   */
+  readPins(): number;
   onChange(handler: (value: number, oldValue: number) => void): () => void;
 }
 
@@ -559,6 +566,7 @@ class AVRRuntime implements AVR {
       useInterruptSynchronization: (enabled = true) => this.exti.useSynchronization(enabled),
       port: (name) => ({
         read: () => this.gpioPeripheral.readPort(name),
+        readPins: () => this.gpioPeripheral.readPinByte(name),
         onChange: (handler) => this.gpioPeripheral.onPortValueChange(name, handler),
       }),
     };

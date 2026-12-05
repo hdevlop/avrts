@@ -202,6 +202,9 @@ avr.gpio.port("B").onChange((value, oldValue) => {
 });
 ```
 
+`port("B").read()` returns the PORTB output latch; `port("B").readPins()` returns the
+port's effective pin levels as one byte, as PINB reads them (without the DIDRn masks).
+
 ### Serial TX And RX
 
 Capture text written by firmware and inject host input back into `Serial`:
